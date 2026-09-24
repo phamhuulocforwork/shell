@@ -100,7 +100,7 @@ Scope {
         onPressed: {
             root.freeze = true;
             root.closing = false;
-            root.clipboardOnly = false;
+            root.clipboardOnly = true;
             root.activeAsync = true;
         }
     }
@@ -111,9 +111,9 @@ Scope {
         name: "screenshotClip"
         description: "Open screenshot tool (clipboard)"
         onPressed: {
-            root.freeze = false;
+            root.freeze = true;
             root.closing = false;
-            root.clipboardOnly = true;
+            root.clipboardOnly = false;
             root.activeAsync = true;
         }
     }
