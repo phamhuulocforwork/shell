@@ -14,6 +14,12 @@ QtObject {
             description: Tr.tr("Wallpaper, fonts, colours"),
             category: "appearance"
         },
+        {
+            label: Tr.tr("Background elements"),
+            icon: "wallpaper",
+            description: Tr.tr("Desktop clock, background visualiser"),
+            category: "appearance"
+        },
 
         // Connectivity
         // TODO

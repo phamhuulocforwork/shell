@@ -16,46 +16,55 @@ Item {
     required property ScreenState screenState
     required property FileDialog facePicker
 
+    readonly property var tabDefs: ({
+        dashboard: {
+            component: dashComponent,
+            iconName: "dashboard",
+            text: Tr.tr("Dashboard")
+        },
+        media: {
+            component: mediaComponent,
+            iconName: "queue_music",
+            text: Tr.tr("Media")
+        },
+        performance: {
+            component: performanceComponent,
+            iconName: "speed",
+            text: Tr.tr("Performance")
+        },
+        weather: {
+            component: weatherComponent,
+            iconName: "cloud",
+            text: Tr.tr("Weather")
+        },
+        hardware: {
+            component: hardwareComponent,
+            iconName: "tune",
+            text: Tr.tr("Hardware")
+        },
+        notes: {
+            component: notesComponent,
+            iconName: "edit_note",
+            text: Tr.tr("Notes")
+        }
+    })
+
     readonly property var dashboardTabs: {
-        const allTabs = [
-            {
-                component: dashComponent,
-                iconName: "dashboard",
-                text: Tr.tr("Dashboard"),
-                enabled: Config.dashboard.showDashboard
-            },
-            {
-                component: mediaComponent,
-                iconName: "queue_music",
-                text: Tr.tr("Media"),
-                enabled: Config.dashboard.showMedia
-            },
-            {
-                component: performanceComponent,
-                iconName: "speed",
-                text: Tr.tr("Performance"),
-                enabled: Config.dashboard.showPerformance
-            },
-            {
-                component: weatherComponent,
-                iconName: "cloud",
-                text: Tr.tr("Weather"),
-                enabled: Config.dashboard.showWeather
-            },
-            {
-                component: hardwareComponent,
-                iconName: "tune",
-                text: Tr.tr("Hardware"),
-                enabled: Config.dashboard.showHardware && Hardware.isSupported
-            },
-            {
-                component: notesComponent,
-                iconName: "edit_note",
-                text: Tr.tr("Notes"),
-                enabled: Config.dashboard.showNotes
-            }
-        ];
-        return allTabs.filter(tab => tab.enabled);
+        const seen = new Set();
+        const list = [];
+        const entries = Config.dashboard.tabs?.values ?? [];
+        for (const entry of entries) {
+            if (!entry.enabled || seen.has(entry.id))
+                continue;
+            if (entry.id === "hardware" && !Hardware.isSupported)
+                continue;
+            const def = tabDefs[entry.id];
+            if (!def)
+                continue;
+            seen.add(entry.id);
+            list.push(def);
+        }
+        return list;
     }
 
     readonly property real nonAnimWidth: dashboardTabs.length > 0 ? view.implicitWidth + viewWrapper.anchors.margins * 2 : 0

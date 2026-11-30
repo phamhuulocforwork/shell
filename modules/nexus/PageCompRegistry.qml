@@ -16,6 +16,7 @@ import qs.modules.nexus.pages.panels
 import qs.modules.nexus.pages.services
 import qs.modules.nexus.pages.wallandstyle
 import qs.modules.nexus.pages.panels.taskbar
+import qs.modules.nexus.pages.background
 
 QtObject {
     id: root
@@ -36,6 +37,19 @@ QtObject {
                 }
                 Component {
                     ColourSelect {}
+                }
+            }
+        },
+        Component {
+            StackPage {
+                Component {
+                    BackgroundPage {}
+                }
+                Component {
+                    DesktopClockPage {}
+                }
+                Component {
+                    VisualiserPage {}
                 }
             }
         },

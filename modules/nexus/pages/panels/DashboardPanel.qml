@@ -9,6 +9,15 @@ import qs.modules.nexus.common
 PageBase {
     id: root
 
+    readonly property var builtinTabs: ({
+        dashboard: Tr.tr("Dashboard"),
+        media: Tr.tr("Media"),
+        performance: Tr.tr("Performance"),
+        weather: Tr.tr("Weather"),
+        hardware: Tr.tr("Hardware"),
+        notes: Tr.tr("Notes")
+    })
+
     title: Tr.tr("Dashboard")
     isSubPage: true
 
@@ -51,43 +60,51 @@ PageBase {
             text: Tr.tr("Tabs")
         }
 
-        ToggleRow {
+        ListEditor {
+            function labelFor(item: var): string {
+                const prettyName = root.builtinTabs[item.id];
+                if (prettyName)
+                    return prettyName;
+                const label = item.id.replace(/([A-Z])/g, " $1");
+                return label.charAt(0).toUpperCase() + label.slice(1).toLowerCase();
+            }
+
+            function toggledFor(item: var): bool {
+                return item.enabled;
+            }
+
+            z: 1
             first: true
-            text: Tr.tr("Dashboard")
-            checked: Config.dashboard.showDashboard
-            onToggled: GlobalConfig.dashboard.showDashboard = checked
+            values: Config.dashboard.tabs.values
+            onItemMoved: (from, to) => GlobalConfig.dashboard.tabs.move(from, to)
+            onItemRemoved: index => GlobalConfig.dashboard.tabs.remove(index)
+            onItemToggled: (index, checked) => GlobalConfig.dashboard.tabs.at(index).enabled = checked
         }
 
-        ToggleRow {
-            text: Tr.tr("Media")
-            checked: Config.dashboard.showMedia
-            onToggled: GlobalConfig.dashboard.showMedia = checked
-        }
+        DialogSelectButton {
+            rootParent: root.flickable
+            icon: "add"
+            label: Tr.tr("Add tab")
+            header: Tr.tr("Add new tab")
+            acceptLabel: Tr.trCtx("Add", "button")
 
-        ToggleRow {
-            text: Tr.tr("Performance")
-            checked: Config.dashboard.showPerformance
-            onToggled: GlobalConfig.dashboard.showPerformance = checked
-        }
+            model: {
+                const current = Config.dashboard.tabs.values;
+                return Object.keys(root.builtinTabs).filter(id => !current.some(v => v.id === id)).map(id => ({
+                    id,
+                    label: root.builtinTabs[id]
+                }));
+            }
 
-        ToggleRow {
-            text: Tr.tr("Weather")
-            checked: Config.dashboard.showWeather
-            onToggled: GlobalConfig.dashboard.showWeather = checked
-        }
+            onAccepted: {
+                if (!selectedItem)
+                    return;
 
-        ToggleRow {
-            text: Tr.tr("Hardware")
-            subtext: Tr.tr("Shown when this machine reports hardware controls")
-            checked: Config.dashboard.showHardware
-            onToggled: GlobalConfig.dashboard.showHardware = checked
-        }
-
-        ToggleRow {
-            last: true
-            text: Tr.tr("Notes")
-            checked: Config.dashboard.showNotes
-            onToggled: GlobalConfig.dashboard.showNotes = checked
+                GlobalConfig.dashboard.tabs.insert({
+                    id: selectedItem,
+                    enabled: true
+                });
+            }
         }
 
         // Performance widgets

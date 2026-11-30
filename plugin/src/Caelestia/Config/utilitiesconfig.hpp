@@ -71,6 +71,7 @@ class UtilitiesGameMode : public settings::ObjectNode {
             { u"decoration:rounding"_s, 0 },
             { u"general:allow_tearing"_s, 1 },
         }))
+    CONFIG_PROPERTY(bool, disableVisualizer, false)
 };
 
 class UtilitiesConfig : public settings::ObjectNode {
