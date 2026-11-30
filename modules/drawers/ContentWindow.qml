@@ -13,6 +13,7 @@ import qs.components
 import qs.components.containers
 import qs.services
 import qs.modules.bar
+import qs.modules.session as Session
 
 StyledWindow {
     id: root
@@ -61,17 +62,16 @@ StyledWindow {
 
     onHasFullscreenChanged: {
         screenState.launcher = false;
-        screenState.session = false;
         screenState.dashboard = false;
         panels.popouts.close();
     }
 
     name: "drawers"
     WlrLayershell.exclusionMode: ExclusionMode.Ignore
-    WlrLayershell.layer: (fsTransitionProg > 0 && (contentItem.Config.general.showOverFullscreen || panels.notch.visible)) || (hasSpecialWorkspace && hasFullscreenOnNormalWs) ? WlrLayer.Overlay : WlrLayer.Top
-    WlrLayershell.keyboardFocus: screenState.launcher || screenState.session || screenState.dashboard ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    WlrLayershell.layer: sessionMenu.opened || sessionMenu.visible || (fsTransitionProg > 0 && (contentItem.Config.general.showOverFullscreen || panels.notch.visible)) || (hasSpecialWorkspace && hasFullscreenOnNormalWs) ? WlrLayer.Overlay : WlrLayer.Top
+    WlrLayershell.keyboardFocus: sessionMenu.opened ? WlrKeyboardFocus.Exclusive : screenState.launcher || screenState.dashboard ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
-    mask: hasFullscreen && !panels.notch.visible ? emptyRegion : regions
+    mask: sessionMenu.opened ? null : hasFullscreen && !panels.notch.visible ? emptyRegion : regions
 
     anchors.top: true
     anchors.bottom: true
@@ -116,7 +116,9 @@ StyledWindow {
         active: {
             const s = root.screenState;
             const conf = root.contentItem.Config;
-            if ((s.launcher && conf.launcher.enabled) || (s.session && conf.session.enabled) || (s.sidebar && conf.sidebar.enabled))
+            if (s.session)
+                return false;
+            if ((s.launcher && conf.launcher.enabled) || (s.sidebar && conf.sidebar.enabled))
                 return true;
             if (!conf.dashboard.showOnHover && s.dashboard && conf.dashboard.enabled)
                 return true;
@@ -127,7 +129,6 @@ StyledWindow {
         windows: [root]
         onCleared: {
             root.screenState.launcher = false;
-            root.screenState.session = false;
             root.screenState.sidebar = false;
             root.screenState.dashboard = false;
             panels.popouts.hasCurrent = false;
@@ -137,7 +138,7 @@ StyledWindow {
 
     StyledRect {
         anchors.fill: parent
-        opacity: (root.screenState.session && Config.session.enabled) || panels.popouts.detachedMode !== "" ? 0.5 : 0
+        opacity: panels.popouts.detachedMode !== "" ? 0.5 : 0
         color: Colours.palette.m3scrim
 
         Behavior on opacity {
@@ -206,6 +207,18 @@ StyledWindow {
             deformAmount: 0.2
             x: panels.sessionWrapper.x + panels.session.x + bar.implicitWidth
             implicitWidth: panels.session.width
+        }
+
+        PanelBg {
+            id: powerPopoutBg
+
+            // The same SDF group, overlap and deformation as the tray popout.
+            panel: sessionMenu.popoutPanel
+            deformAmount: 0.15
+            x: sessionMenu.popoutPanel.x - sessionMenu.popoutPanel.width * 0.2
+            y: sessionMenu.popoutPanel.y
+            implicitWidth: sessionMenu.popoutPanel.width * 1.2
+            implicitHeight: sessionMenu.popoutPanel.height
         }
 
         PanelBg {
@@ -322,6 +335,17 @@ StyledWindow {
 
             fullscreen: root.hasFullscreen
         }
+    }
+
+    Session.Menu {
+        id: sessionMenu
+        objectName: "sessionMenu"
+        anchors.fill: parent
+        z: 100
+        screen: root.screen
+        screenState: root.screenState
+        bar: bar
+        deformMatrix: powerPopoutBg.deformMatrix
     }
 
     ShellState.ComponentRef {
