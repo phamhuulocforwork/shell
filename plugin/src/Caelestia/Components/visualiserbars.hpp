@@ -13,6 +13,7 @@ class VisualiserBars : public QQuickPaintedItem {
     QML_ELEMENT
 
     Q_PROPERTY(QVector<double> values READ values WRITE setValues NOTIFY valuesChanged)
+    Q_PROPERTY(QVector<double> displayValues READ displayValues NOTIFY displayValuesChanged)
     Q_PROPERTY(QColor primaryColor READ primaryColor WRITE setPrimaryColor NOTIFY primaryColorChanged)
     Q_PROPERTY(QColor secondaryColor READ secondaryColor WRITE setSecondaryColor NOTIFY secondaryColorChanged)
     Q_PROPERTY(qreal rounding READ rounding WRITE setRounding NOTIFY roundingChanged)
@@ -20,16 +21,21 @@ class VisualiserBars : public QQuickPaintedItem {
     Q_PROPERTY(qreal centerGap READ centerGap WRITE setCenterGap NOTIFY centerGapChanged)
     Q_PROPERTY(int animationDuration READ animationDuration WRITE setAnimationDuration NOTIFY animationDurationChanged)
     Q_PROPERTY(bool settled READ settled NOTIFY settledChanged)
+    Q_PROPERTY(bool mirrored READ mirrored WRITE setMirrored NOTIFY mirroredChanged)
+    Q_PROPERTY(bool singleRow READ singleRow WRITE setSingleRow NOTIFY singleRowChanged)
 
 public:
     explicit VisualiserBars(QQuickItem* parent = nullptr);
 
     void paint(QPainter* painter) override;
+    void geometryChange(const QRectF& newGeometry, const QRectF& oldGeometry) override;
 
     Q_INVOKABLE void advance(qreal dt);
 
     [[nodiscard]] QVector<double> values() const;
     void setValues(const QVector<double>& values);
+
+    [[nodiscard]] QVector<double> displayValues() const;
 
     [[nodiscard]] QColor primaryColor() const;
     void setPrimaryColor(const QColor& color);
@@ -51,8 +57,15 @@ public:
 
     [[nodiscard]] bool settled() const;
 
+    [[nodiscard]] bool mirrored() const;
+    void setMirrored(bool mirrored);
+
+    [[nodiscard]] bool singleRow() const;
+    void setSingleRow(bool singleRow);
+
 signals:
     void valuesChanged();
+    void displayValuesChanged();
     void primaryColorChanged();
     void secondaryColorChanged();
     void roundingChanged();
@@ -60,9 +73,11 @@ signals:
     void centerGapChanged();
     void animationDurationChanged();
     void settledChanged();
+    void mirroredChanged();
+    void singleRowChanged();
 
 private:
-    void drawSide(QPainter* painter, bool rightSide);
+    void drawGroup(QPainter* painter, qreal xOffset, qreal groupWidth, bool reverse);
 
     QVector<double> m_targetValues;
     QVector<double> m_displayValues;
@@ -73,6 +88,8 @@ private:
     qreal m_centerGap = 0.2;
     int m_animationDuration = 200;
     bool m_settled = true;
+    bool m_mirrored = false;
+    bool m_singleRow = false;
 };
 
 } // namespace caelestia::shell::components

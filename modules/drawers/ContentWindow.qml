@@ -68,10 +68,10 @@ StyledWindow {
 
     name: "drawers"
     WlrLayershell.exclusionMode: ExclusionMode.Ignore
-    WlrLayershell.layer: (fsTransitionProg > 0 && contentItem.Config.general.showOverFullscreen) || (hasSpecialWorkspace && hasFullscreenOnNormalWs) ? WlrLayer.Overlay : WlrLayer.Top
+    WlrLayershell.layer: (fsTransitionProg > 0 && (contentItem.Config.general.showOverFullscreen || panels.notch.visible)) || (hasSpecialWorkspace && hasFullscreenOnNormalWs) ? WlrLayer.Overlay : WlrLayer.Top
     WlrLayershell.keyboardFocus: screenState.launcher || screenState.session ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
-    mask: hasFullscreen ? emptyRegion : regions
+    mask: hasFullscreen && !panels.notch.visible ? emptyRegion : regions
 
     anchors.top: true
     anchors.bottom: true
@@ -183,6 +183,16 @@ StyledWindow {
         }
 
         PanelBg {
+            id: notchBg
+
+            panel: panels.notch
+            deformAmount: panels.notch.shouldBeActive ? 0.42 : 0.1
+            y: Math.max(root.borderThickness - panels.notch.height - 2, panels.notch.y + root.borderThickness)
+            implicitWidth: panels.notch.width
+            implicitHeight: panels.notch.height
+        }
+
+        PanelBg {
             id: launcherBg
 
             panel: panels.launcher
@@ -273,6 +283,9 @@ StyledWindow {
 
             dashboard.transform: Matrix4x4 {
                 matrix: dashBg.deformMatrix
+            }
+            notch.transform: Matrix4x4 {
+                matrix: notchBg.deformMatrix
             }
             launcher.transform: Matrix4x4 {
                 matrix: launcherBg.deformMatrix

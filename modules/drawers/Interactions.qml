@@ -52,6 +52,16 @@ CustomMouseArea {
         return y > height - Math.max(Config.border.minThickness, Config.border.thickness + panelHeight) - (isCorner ? Config.border.rounding : 0) && withinPanelWidth(panel, x, y);
     }
 
+    function inNotch(x: real, y: real): bool {
+        if (!panels.notch || panels.notch.offsetScale >= 1)
+            return false;
+        const topTrigger = Math.max(Config.border.minThickness, Config.border.thickness);
+        const nx = panels.x + panels.notch.x;
+        const ny = panels.y + panels.notch.y;
+        const nh = panels.notch.height * (1 - panels.notch.offsetScale);
+        return x >= nx && x <= nx + panels.notch.width && y >= topTrigger && y <= ny + nh + Tokens.padding.small;
+    }
+
     function onWheel(event: WheelEvent): void {
         if (fullscreen)
             return;
@@ -64,7 +74,11 @@ CustomMouseArea {
     acceptedButtons: fullscreen ? Qt.NoButton : Qt.AllButtons
     hoverEnabled: true
 
-    onPressed: event => dragStart = Qt.point(event.x, event.y)
+    onPressed: event => {
+        dragStart = Qt.point(event.x, event.y);
+        if (Config.notch.expandMode === "click" && panels.notch.hasControls && inNotch(event.x, event.y))
+            panels.notch.toggleExpanded();
+    }
     onContainsMouseChanged: {
         if (!containsMouse) {
             // Only hide if not activated by shortcut
@@ -89,6 +103,9 @@ CustomMouseArea {
 
             if (Config.sidebar.showOnHover && !sidebarShortcutActive)
                 screenState.sidebar = false;
+
+            if (panels.notch)
+                panels.notch.expanded = false;
         }
     }
 
@@ -211,8 +228,35 @@ CustomMouseArea {
                 screenState.launcher = false;
         }
 
-        // Show dashboard on hover
+        // Top edge and the area beside the notch still open the dashboard
         const showDashboard = Config.dashboard.showOnHover && inTopPanel(panels.dashboard, x, y);
+
+        if (panels.notch) {
+            const mode = Config.notch.expandMode;
+            if (mode === "none" || !panels.notch.hasControls || showDashboard) {
+                panels.notch.expanded = false;
+            } else if (mode === "hover") {
+                if (inNotch(x, y)) {
+                    panels.notch.expanded = true;
+                } else if (panels.notch.expanded) {
+                    const topTrigger = Math.max(Config.border.minThickness, Config.border.thickness);
+                    const nx = panels.x + panels.notch.x;
+                    const ny = panels.y + panels.notch.y;
+                    const nh = panels.notch.height;
+                    const inNotchGrace = x >= nx - 16 && x <= nx + panels.notch.width + 16 && y >= topTrigger && y <= ny + nh + 16;
+                    if (!inNotchGrace)
+                        panels.notch.expanded = false;
+                }
+            } else if (panels.notch.expanded) {
+                const topTrigger = Math.max(Config.border.minThickness, Config.border.thickness);
+                const nx = panels.x + panels.notch.x;
+                const ny = panels.y + panels.notch.y;
+                const nh = panels.notch.height;
+                const inNotchGrace = x >= nx - 24 && x <= nx + panels.notch.width + 24 && y >= topTrigger && y <= ny + nh + 24;
+                if (!inNotchGrace)
+                    panels.notch.expanded = false;
+            }
+        }
 
         // Always update visibility based on hover if not in shortcut mode
         if (!dashboardShortcutActive) {
