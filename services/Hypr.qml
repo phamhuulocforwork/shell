@@ -48,6 +48,24 @@ Singleton {
         dispatch(usingLua ? `hl.dsp.focus({ workspace = "${ws}" })` : `workspace ${ws}`);
     }
 
+    function focusWindow(address: string): void {
+        dispatch(usingLua ? `hl.dsp.focus({ window = 'address:${address}' })` : `focuswindow address:${address}`);
+    }
+
+    function closeWindow(address: string): void {
+        dispatch(usingLua ? `hl.dsp.window.close({ window = 'address:${address}' })` : `closewindow address:${address}`);
+    }
+
+    function moveWindowToWorkspaceSilent(address: string, ws: var): void {
+        dispatch(usingLua ? `hl.dsp.window.move({ workspace = '${ws}', window = 'address:${address}', silent = true })`
+                         : `movetoworkspacesilent ${ws},address:${address}`);
+    }
+
+    function moveWindowToPixels(address: string, x: int, y: int): void {
+        dispatch(usingLua ? `hl.dsp.window.move({ x = ${x}, y = ${y}, window = 'address:${address}' })`
+                         : `movewindowpixel exact ${x} ${y},address:${address}`);
+    }
+
     function toggleSpecial(name: string): void {
         dispatch(usingLua ? `hl.dsp.workspace.toggle_special("${name}")` : `togglespecialworkspace ${name}`);
     }

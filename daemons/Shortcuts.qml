@@ -142,6 +142,51 @@ Scope {
         target: "nexus"
     }
 
+    function closeDrawersForOverview(): void {
+        const screenState = ShellState.forActive();
+        if (!screenState)
+            return;
+        screenState.launcher = false;
+        screenState.dashboard = false;
+        screenState.utilities = false;
+        screenState.sidebar = false;
+        screenState.session = false;
+    }
+
+    function setOverviewOpen(open: bool): void {
+        if (open)
+            closeDrawersForOverview();
+        ShellState.overviewOpen = open;
+    }
+
+    function toggleOverview(): void {
+        setOverviewOpen(!ShellState.overviewOpen);
+    }
+
+    // qmllint disable unresolved-type
+    CustomShortcut {
+        // qmllint enable unresolved-type
+        name: "overview"
+        description: "Toggle workspace overview"
+        onPressed: toggleOverview()
+    }
+
+    IpcHandler {
+        function toggle(): void {
+            toggleOverview();
+        }
+
+        function open(): void {
+            setOverviewOpen(true);
+        }
+
+        function close(): void {
+            setOverviewOpen(false);
+        }
+
+        target: "overview"
+    }
+
     IpcHandler {
         function info(title: string, message: string, icon: string): void {
             Toaster.toast(title, message, icon, Toast.Info);
