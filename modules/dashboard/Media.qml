@@ -15,9 +15,15 @@ Item {
     implicitWidth: Tokens.sizes.dashboard.mediaTabWidth
     implicitHeight: Tokens.sizes.dashboard.mediaTabHeight
 
-    BackgroundShapes {
+    // >>> caelestia-equalizer: Media background >>>
+    property bool showMediaBackground: true
+
+    Loader {
         anchors.fill: parent
+        active: root.showMediaBackground
+        sourceComponent: BackgroundShapes {}
     }
+    // <<< caelestia-equalizer: Media background <<<
 
     RowLayout {
         anchors.fill: parent
