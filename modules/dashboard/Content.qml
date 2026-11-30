@@ -8,6 +8,7 @@ import Caelestia.Config
 import Caelestia.I18n
 import qs.components
 import qs.components.filedialog
+import qs.services
 
 Item {
     id: root
@@ -40,6 +41,18 @@ Item {
                 iconName: "cloud",
                 text: Tr.tr("Weather"),
                 enabled: Config.dashboard.showWeather
+            },
+            {
+                component: hardwareComponent,
+                iconName: "tune",
+                text: Tr.tr("Hardware"),
+                enabled: Config.dashboard.showHardware && Hardware.isSupported
+            },
+            {
+                component: notesComponent,
+                iconName: "edit_note",
+                text: Tr.tr("Notes"),
+                enabled: Config.dashboard.showNotes
             }
         ];
         return allTabs.filter(tab => tab.enabled);
@@ -184,6 +197,18 @@ Item {
                 id: weatherComponent
 
                 WeatherTab {}
+            }
+
+            Component {
+                id: hardwareComponent
+
+                HardwareTab {}
+            }
+
+            Component {
+                id: notesComponent
+
+                NotesTab {}
             }
 
             Behavior on contentX {

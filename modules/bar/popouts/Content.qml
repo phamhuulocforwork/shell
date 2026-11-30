@@ -104,7 +104,14 @@ Item {
 
         Popout {
             name: "battery"
-            sourceComponent: Battery {}
+            sourceComponent: Battery {
+                popouts: root.popouts
+            }
+        }
+
+        Popout {
+            name: "peripheralBattery"
+            sourceComponent: PeripheralBattery {}
         }
 
         Popout {

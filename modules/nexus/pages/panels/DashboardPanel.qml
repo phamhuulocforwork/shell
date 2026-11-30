@@ -71,10 +71,23 @@ PageBase {
         }
 
         ToggleRow {
-            last: true
             text: Tr.tr("Weather")
             checked: Config.dashboard.showWeather
             onToggled: GlobalConfig.dashboard.showWeather = checked
+        }
+
+        ToggleRow {
+            text: Tr.tr("Hardware")
+            subtext: Tr.tr("Shown when this machine reports hardware controls")
+            checked: Config.dashboard.showHardware
+            onToggled: GlobalConfig.dashboard.showHardware = checked
+        }
+
+        ToggleRow {
+            last: true
+            text: Tr.tr("Notes")
+            checked: Config.dashboard.showNotes
+            onToggled: GlobalConfig.dashboard.showNotes = checked
         }
 
         // Performance widgets
