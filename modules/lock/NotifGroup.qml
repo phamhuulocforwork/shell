@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Widgets
 import Quickshell.Services.Notifications
 import Caelestia.Config
 import qs.components
@@ -104,7 +105,7 @@ StyledRect {
                 }
             }
 
-            ClipRect {
+            ClippingRectangle {
                 anchors.fill: parent
                 color: root.urgency === "critical" ? Colours.palette.m3error : root.urgency === "low" ? Colours.layer(Colours.palette.m3surfaceContainerHighest, 3) : Colours.palette.m3secondaryContainer
                 radius: Tokens.rounding.full
@@ -313,7 +314,7 @@ StyledRect {
         textFormat: Text.MarkdownText
         text: {
             const summary = modelData.summary.replace(/\n/g, " ");
-            const body = modelData.body.replace(/\n/g, " ");
+            const body = Strings.stripNotificationMarkup(modelData.body).replace(/\n/g, " ");
             const colour = root.urgency === "critical" ? Colours.palette.m3secondary : Colours.palette.m3outline;
 
             if (metrics.text === metrics.elidedText)
@@ -333,7 +334,7 @@ StyledRect {
         TextMetrics {
             id: metrics
 
-            text: `${notifLine.modelData.summary} ${notifLine.modelData.body}`.replace(/\n/g, " ")
+            text: `${notifLine.modelData.summary} ${Strings.stripNotificationMarkup(notifLine.modelData.body)}`.replace(/\n/g, " ")
             font: notifLine.font
             elideWidth: notifLine.width
             elide: Text.ElideRight
